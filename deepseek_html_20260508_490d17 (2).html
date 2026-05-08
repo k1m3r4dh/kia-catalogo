@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kia Mobis | Gestor de Catálogo OEM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        /* ========= CABECERA CORPORATIVA ========= */
+        .header {
+            background: #000000;
+            padding: 20px 32px;
+            border-bottom: 2px solid #ffffff20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .logo-wrapper {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 6px 16px 6px 12px;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .logo {
+            height: 42px;
+            width: auto;
+            display: block;
+            filter: brightness(0) invert(1);
+            transition: transform 0.2s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.02);
+        }
+
+        .brand-divider {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, transparent, #ffffff40, transparent);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-size: 1.6rem;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .brand-sub {
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: #cccccc;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .edit-mode-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-mode-toggle.active {
+            background: #10b981;
+            border-color: #10b981;
+        }
+
+        .edit-mode-toggle:hover {
+            transform: scale(1.02);
+        }
+
+        /* ========= SECCIÓN BÚSQUEDA ========= */
+        .search-section {
+            padding: 28px 32px;
+            background: #fbfcfd;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .search-input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .search-input-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1e2933;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .search-input-group input,
+        .search-input-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: white;
+            transition: all 0.2s;
+            color: #0f172a;
+        }
+
+        .search-input-group input:focus,
+        .search-input-group select:focus {
+            outline: none;
+            border-color: #000000;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-buttons {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            margin-top: 8px;
+        }
+
+        button {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #000000;
+            color: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid #1a1a1a;
+        }
+
+        .btn-primary:hover {
+            background: #222222;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e6edf4;
+        }
+
+        .stats {
+            margin-top: 20px;
+            padding: 12px 16px;
+            background: #ffffff;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #334155;
+            border: 1px solid #edf2f7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .save-indicator {
+            background: #10b98120;
+            color: #10b981;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* ========= LISTADO DE RESULTADOS ========= */
+        .results-section {
+            padding: 24px 32px 32px;
+            max-height: 520px;
+            overflow-y: auto;
+            background: #ffffff;
+        }
+
+        .result-item {
+            background: #ffffff;
+            border: 1px solid #eef2f8;
+            border-radius: 20px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .result-item.editable:hover {
+            background: #fefce8;
+            border-color: #eab308;
+        }
+
+        .result-title {
+            font-weight: 700;
+            color: #0a2540;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .result-details {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            color: #4a5b6e;
+            align-items: center;
+        }
+
+        .result-details span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .editable-field {
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            background: #f8fafc;
+            border: 1px solid transparent;
+        }
+
+        .editable-field:hover {
+            background: #ffffff;
+            border-color: #cbd5e1;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .stock-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .stock-high { background: #e6f7ec; color: #1e7b48; }
+        .stock-medium { background: #fff3e3; color: #b45309; }
+        .stock-low { background: #fee9e6; color: #b91c1c; }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-activo { background: #e6f7ec; color: #1e7b48; }
+        .badge-nuevo { background: #eef2ff; color: #1e40af; }
+        .badge-historico { background: #fff3e3; color: #b45309; }
+        .badge-descatalogado { background: #fee9e6; color: #b91c1c; }
+
+        .edit-icon {
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-size: 0.7rem;
+            margin-left: 8px;
+        }
+
+        .result-item.editable:hover .edit-icon {
+            opacity: 1;
+        }
+
+        /* ========= MODAL ========= */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1050;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background: #ffffff;
+            margin: 5% auto;
+            width: 90%;
+            max-width: 760px;
+            border-radius: 28px;
+            animation: slideUp 0.25s ease-out;
+            overflow: hidden;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(24px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: #000000;
+            padding: 20px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            color: white;
+            font-size: 1.35rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close {
+            color: #ffffffcc;
+            font-size: 32px;
+            font-weight: 300;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 24px 28px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .detail-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid #eef2f8;
+            align-items: flex-start;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            width: 170px;
+            color: #1e293b;
+            font-size: 0.85rem;
+        }
+
+        .detail-value {
+            flex: 1;
+            color: #0f172a;
+            font-size: 0.9rem;
+        }
+
+        .modal-footer {
+            padding: 16px 28px;
+            background: #fafcff;
+            border-top: 1px solid #eef2f8;
+            text-align: right;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 48px 24px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 860px) {
+            body { padding: 12px; }
+            .header { flex-direction: column; align-items: stretch; }
+            .result-details { flex-direction: column; gap: 8px; }
+            .detail-row { flex-direction: column; gap: 6px; }
+            .detail-label { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="brand">
+            <div class="logo-wrapper">
+                <img src="https://i.postimg.cc/NFSfcgpn/kia-logo-nuevo-blanco-1.png" alt="Kia Motors" class="logo">
+            </div>
+            <div class="brand-divider"></div>
+            <div class="brand-text">
+                <span class="brand-title">Mobis Europe</span>
+                <span class="brand-sub">Catálogo Oficial de Accesorios OEM</span>
+            </div>
+        </div>
+        <div class="header-controls">
+            <button class="edit-mode-toggle" id="editModeToggle" onclick="toggleEditMode()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 3l4 4-7 7H10v-4l7-7z"/>
+                    <path d="M4 20h16"/>
+                </svg>
+                Modo Editor
+            </button>
+        </div>
+    </div>
+
+    <div class="search-section">
+        <div class="search-grid">
+            <div class="search-input-group">
+                <label>🔎 Búsqueda libre</label>
+                <input type="text" id="searchText" placeholder="Categoría, compatibilidad, observaciones...">
+            </div>
+            <div class="search-input-group">
+                <label>🚗 Modelo / Versión</label>
+                <input type="text" id="searchModeloVersion" placeholder="Ej: Sportage, Ceed SW, EV6...">
+            </div>
+            <div class="search-input-group">
+                <label>🔑 Referencia OEM</label>
+                <input type="text" id="searchReferencia" placeholder="Ej: J7143ADE00, CV143ADE20...">
+            </div>
+            <div class="search-input-group">
+                <label>📂 Categoría</label>
+                <select id="filterCategory">
+                    <option value="">Todas</option>
+                    <option value="Urban">Urban</option>
+                    <option value="Compacto">Compacto</option>
+                    <option value="Sedán">Sedán</option>
+                    <option value="EV">EV</option>
+                    <option value="CUV">CUV</option>
+                    <option value="SUV">SUV</option>
+                    <option value="MPV">MPV</option>
+                    <option value="PBV">PBV</option>
+                    <option value="Históricos">Históricos</option>
+                </select>
+            </div>
+            <div class="search-input-group">
+                <label>📌 Estado</label>
+                <select id="filterStatus">
+                    <option value="">Todos</option>
+                    <option value="Activo">Activo</option>
+                    <option value="Nuevo">Nuevo</option>
+                    <option value="Histórico">Histórico</option>
+                    <option value="Descatalogado">Descatalogado</option>
+                </select>
+            </div>
+            <div class="search-buttons">
+                <button class="btn-primary" onclick="searchData()">Consultar</button>
+                <button class="btn-secondary" onclick="resetFilters()">Restablecer</button>
+            </div>
+        </div>
+        <div class="stats" id="stats">
+            <span>📊 Base de datos oficial</span>
+        </div>
+    </div>
+
+    <div class="results-section" id="results"></div>
+</div>
+
+<!-- MODAL VISUALIZACIÓN -->
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>📦 Detalles del producto</h2>
+            <span class="close" onclick="closeModal()">&times;</span>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== DATOS REALES DEL EXCEL (SIN INVENTOS) ====================
+    let catalogData = [
+        { id: 0, Categoría: "Urban", Modelo: "Picanto", Versión: "", Plataforma: "JA", Años: "2017-2026", ReferenciaOEM: "G5143ADE30", TipoAccesorio: "Luggage Mat", Compatibilidad: "Gasolina", PVP: "55-75", Estado: "Activo", Observaciones: "Compacto urbano OEM Europe", Stock: 0 },
+        { id: 1, Categoría: "Urban", Modelo: "Rio", Versión: "", Plataforma: "YB", Años: "2017-2023", ReferenciaOEM: "H8143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "Gasolina", PVP: "60-80", Estado: "Activo", Observaciones: "Muy demandado en renting", Stock: 0 },
+        { id: 2, Categoría: "Compacto", Modelo: "Ceed", Versión: "", Plataforma: "CD", Años: "2018-2026", ReferenciaOEM: "J7143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "Hatchback", PVP: "70-90", Estado: "Activo", Observaciones: "OEM Mobis Europe", Stock: 0 },
+        { id: 3, Categoría: "Compacto", Modelo: "Ceed SW", Versión: "", Plataforma: "CD", Años: "2018-2026", ReferenciaOEM: "J7143ADE10", TipoAccesorio: "Cargo Tray", Compatibilidad: "Familiar", PVP: "75-95", Estado: "Activo", Observaciones: "Mayor capacidad maletero", Stock: 0 },
+        { id: 4, Categoría: "Compacto", Modelo: "Ceed SW", Versión: "PHEV", Plataforma: "CD", Años: "2020-2026", ReferenciaOEM: "J7143ADE15", TipoAccesorio: "Cargo Tray", Compatibilidad: "PHEV", PVP: "85-105", Estado: "Activo", Observaciones: "Compatible doble piso", Stock: 0 },
+        { id: 5, Categoría: "Compacto", Modelo: "ProCeed", Versión: "", Plataforma: "CD", Años: "2019-2026", ReferenciaOEM: "J7143ADE20", TipoAccesorio: "Cargo Tray", Compatibilidad: "GT", PVP: "80-100", Estado: "Activo", Observaciones: "Shooting Brake", Stock: 0 },
+        { id: 6, Categoría: "Sedán", Modelo: "K4", Versión: "", Plataforma: "CL4", Años: "2025-2026", ReferenciaOEM: "K4143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "Sedán", PVP: "85-110", Estado: "Nuevo", Observaciones: "Nuevo sustituto Cerato/Forte", Stock: 0 },
+        { id: 7, Categoría: "Sedán", Modelo: "K4", Versión: "Hatchback", Plataforma: "CL4", Años: "2025-2026", ReferenciaOEM: "K4143ADE10", TipoAccesorio: "Cargo Tray", Compatibilidad: "Hatchback", PVP: "90-115", Estado: "Nuevo", Observaciones: "Nueva gama europea", Stock: 0 },
+        { id: 8, Categoría: "Sedán", Modelo: "Optima", Versión: "", Plataforma: "JF", Años: "2016-2020", ReferenciaOEM: "JF143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "Sedán", PVP: "80-100", Estado: "Histórico", Observaciones: "OEM Europe", Stock: 0 },
+        { id: 9, Categoría: "Sedán", Modelo: "Optima", Versión: "PHEV", Plataforma: "JF", Años: "2017-2020", ReferenciaOEM: "JF143ADE10", TipoAccesorio: "Cargo Tray", Compatibilidad: "PHEV", PVP: "90-120", Estado: "Histórico", Observaciones: "Versión híbrida enchufable", Stock: 0 },
+        { id: 10, Categoría: "Sedán", Modelo: "Optima SW", Versión: "", Plataforma: "JF", Años: "2016-2020", ReferenciaOEM: "JF143ADE20", TipoAccesorio: "Cargo Tray", Compatibilidad: "SW", PVP: "85-110", Estado: "Histórico", Observaciones: "Familiar", Stock: 0 },
+        { id: 11, Categoría: "Sedán", Modelo: "Optima SW", Versión: "PHEV", Plataforma: "JF", Años: "2017-2020", ReferenciaOEM: "JF143ADE30", TipoAccesorio: "Cargo Tray", Compatibilidad: "PHEV", PVP: "95-120", Estado: "Histórico", Observaciones: "SW híbrido", Stock: 0 },
+        { id: 12, Categoría: "Sedán", Modelo: "Stinger", Versión: "", Plataforma: "CK", Años: "2017-2023", ReferenciaOEM: "CK143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "GT", PVP: "90-130", Estado: "Histórico", Observaciones: "Gran turismo", Stock: 0 },
+        { id: 13, Categoría: "EV", Modelo: "EV2", Versión: "", Plataforma: "SV", Años: "2025-2026", ReferenciaOEM: "SV143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "EV", PVP: "90-120", Estado: "Nuevo", Observaciones: "Gama eléctrica nueva", Stock: 0 },
+        { id: 14, Categoría: "EV", Modelo: "EV3", Versión: "", Plataforma: "SV3", Años: "2024-2026", ReferenciaOEM: "SV3143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "EV", PVP: "95-125", Estado: "Activo", Observaciones: "SUV eléctrico compacto", Stock: 0 },
+        { id: 15, Categoría: "EV", Modelo: "EV4", Versión: "", Plataforma: "KV4", Años: "2025-2026", ReferenciaOEM: "KV4143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "EV", PVP: "100-130", Estado: "Nuevo", Observaciones: "Sedán eléctrico", Stock: 0 },
+        { id: 16, Categoría: "EV", Modelo: "EV4", Versión: "Fastback", Plataforma: "KV4", Años: "2025-2026", ReferenciaOEM: "KV4143ADE10", TipoAccesorio: "Cargo Tray", Compatibilidad: "EV", PVP: "105-135", Estado: "Nuevo", Observaciones: "Fastback eléctrico", Stock: 0 },
+        { id: 17, Categoría: "EV", Modelo: "EV5", Versión: "", Plataforma: "OV1", Años: "2024-2026", ReferenciaOEM: "OV1143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "EV", PVP: "105-140", Estado: "Activo", Observaciones: "SUV eléctrico medio", Stock: 0 },
+        { id: 18, Categoría: "EV", Modelo: "EV6", Versión: "", Plataforma: "CV", Años: "2021-2026", ReferenciaOEM: "CV143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "EV", PVP: "80-110", Estado: "Activo", Observaciones: "E-GMP", Stock: 0 },
+        { id: 19, Categoría: "EV", Modelo: "EV6", Versión: "GT", Plataforma: "CV", Años: "2022-2026", ReferenciaOEM: "CV143ADE20", TipoAccesorio: "Cargo Tray", Compatibilidad: "GT", PVP: "95-130", Estado: "Activo", Observaciones: "Versión deportiva", Stock: 0 },
+        { id: 20, Categoría: "EV", Modelo: "EV9", Versión: "", Plataforma: "MV", Años: "2023-2026", ReferenciaOEM: "MV143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "EV", PVP: "110-150", Estado: "Activo", Observaciones: "SUV eléctrico premium", Stock: 0 },
+        { id: 21, Categoría: "EV", Modelo: "EV9", Versión: "GT", Plataforma: "MV", Años: "2025-2026", ReferenciaOEM: "MV143ADE20", TipoAccesorio: "Cargo Tray", Compatibilidad: "GT", PVP: "120-160", Estado: "Nuevo", Observaciones: "Versión GT", Stock: 0 },
+        { id: 22, Categoría: "EV", Modelo: "e-Soul", Versión: "", Plataforma: "SK3", Años: "2020-2026", ReferenciaOEM: "B2143ADE20", TipoAccesorio: "Cargo Tray", Compatibilidad: "EV", PVP: "70-95", Estado: "Activo", Observaciones: "Soul eléctrico", Stock: 0 },
+        { id: 23, Categoría: "CUV", Modelo: "XCeed", Versión: "", Plataforma: "CD", Años: "2019-2026", ReferenciaOEM: "J7143ADE30", TipoAccesorio: "Cargo Tray", Compatibilidad: "CUV", PVP: "75-95", Estado: "Activo", Observaciones: "OEM Europe", Stock: 0 },
+        { id: 24, Categoría: "CUV", Modelo: "XCeed", Versión: "PHEV", Plataforma: "CD", Años: "2020-2026", ReferenciaOEM: "J7143ADE35", TipoAccesorio: "Cargo Tray", Compatibilidad: "PHEV", PVP: "85-110", Estado: "Activo", Observaciones: "Híbrido enchufable", Stock: 0 },
+        { id: 25, Categoría: "CUV", Modelo: "Stonic", Versión: "", Plataforma: "YB", Años: "2017-2026", ReferenciaOEM: "H8143ADE10", TipoAccesorio: "Cargo Tray", Compatibilidad: "CUV", PVP: "60-80", Estado: "Activo", Observaciones: "Compact SUV", Stock: 0 },
+        { id: 26, Categoría: "SUV", Modelo: "Sportage", Versión: "", Plataforma: "NQ5", Años: "2022-2026", ReferenciaOEM: "R2143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "Gasolina", PVP: "95-110", Estado: "Activo", Observaciones: "OEM Europe estándar", Stock: 0 },
+        { id: 27, Categoría: "SUV", Modelo: "Sportage", Versión: "HEV", Plataforma: "NQ5", Años: "2022-2026", ReferenciaOEM: "R2143ADE10", TipoAccesorio: "Cargo Tray", Compatibilidad: "HEV", PVP: "100-115", Estado: "Activo", Observaciones: "Versión híbrida", Stock: 0 },
+        { id: 28, Categoría: "SUV", Modelo: "Sportage", Versión: "PHEV", Plataforma: "NQ5", Años: "2022-2026", ReferenciaOEM: "R2143ADE20", TipoAccesorio: "Cargo Tray", Compatibilidad: "PHEV", PVP: "105-120", Estado: "Activo", Observaciones: "Híbrido enchufable", Stock: 0 },
+        { id: 29, Categoría: "SUV", Modelo: "Sorento", Versión: "", Plataforma: "MQ4", Años: "2021-2026", ReferenciaOEM: "MQ143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "5 plazas", PVP: "85-120", Estado: "Activo", Observaciones: "SUV familiar", Stock: 0 },
+        { id: 30, Categoría: "SUV", Modelo: "Sorento", Versión: "HEV", Plataforma: "MQ4", Años: "2021-2026", ReferenciaOEM: "MQ143ADE10", TipoAccesorio: "Cargo Tray", Compatibilidad: "HEV", PVP: "95-125", Estado: "Activo", Observaciones: "Versión híbrida", Stock: 0 },
+        { id: 31, Categoría: "SUV", Modelo: "Sorento", Versión: "PHEV", Plataforma: "MQ4", Años: "2021-2026", ReferenciaOEM: "MQ143ADE20", TipoAccesorio: "Cargo Tray", Compatibilidad: "PHEV", PVP: "105-135", Estado: "Activo", Observaciones: "Híbrido enchufable", Stock: 0 },
+        { id: 32, Categoría: "SUV", Modelo: "Niro", Versión: "EV", Plataforma: "SG2", Años: "2022-2026", ReferenciaOEM: "AT143ADE10", TipoAccesorio: "Cargo Tray", Compatibilidad: "EV", PVP: "80-110", Estado: "Activo", Observaciones: "Eléctrico", Stock: 0 },
+        { id: 33, Categoría: "SUV", Modelo: "Niro", Versión: "HEV", Plataforma: "SG2", Años: "2022-2026", ReferenciaOEM: "AT143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "HEV", PVP: "75-105", Estado: "Activo", Observaciones: "Híbrido", Stock: 0 },
+        { id: 34, Categoría: "SUV", Modelo: "Niro", Versión: "PHEV", Plataforma: "SG2", Años: "2022-2026", ReferenciaOEM: "AT143ADE20", TipoAccesorio: "Cargo Tray", Compatibilidad: "PHEV", PVP: "85-115", Estado: "Activo", Observaciones: "Híbrido enchufable", Stock: 0 },
+        { id: 35, Categoría: "MPV", Modelo: "Soul", Versión: "", Plataforma: "PS", Años: "2014-2019", ReferenciaOEM: "B2143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "Gasolina", PVP: "65-90", Estado: "Histórico", Observaciones: "Modelo crossover", Stock: 0 },
+        { id: 36, Categoría: "MPV", Modelo: "Venga", Versión: "", Plataforma: "YN", Años: "2010-2019", ReferenciaOEM: "YN143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "MPV", PVP: "60-80", Estado: "Histórico", Observaciones: "Compact MPV", Stock: 0 },
+        { id: 37, Categoría: "MPV", Modelo: "Carens", Versión: "", Plataforma: "RP", Años: "2013-2019", ReferenciaOEM: "RP143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "MPV", PVP: "75-95", Estado: "Histórico", Observaciones: "Familiar 7 plazas", Stock: 0 },
+        { id: 38, Categoría: "MPV", Modelo: "Carnival", Versión: "", Plataforma: "KA4", Años: "2021-2026", ReferenciaOEM: "KA4143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "MPV", PVP: "110-150", Estado: "Activo", Observaciones: "Gran volumen", Stock: 0 },
+        { id: 39, Categoría: "PBV", Modelo: "PV5", Versión: "Cargo", Plataforma: "PV5", Años: "2025-2026", ReferenciaOEM: "PV5143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "Comercial", PVP: "120-170", Estado: "Nuevo", Observaciones: "PBV comercial", Stock: 0 },
+        { id: 40, Categoría: "PBV", Modelo: "PV5", Versión: "Passenger", Plataforma: "PV5", Años: "2025-2026", ReferenciaOEM: "PV5143ADE10", TipoAccesorio: "Cargo Tray", Compatibilidad: "Pasajeros", PVP: "125-175", Estado: "Nuevo", Observaciones: "PBV pasajeros", Stock: 0 },
+        { id: 41, Categoría: "Históricos", Modelo: "Cerato", Versión: "", Plataforma: "LD", Años: "2004-2013", ReferenciaOEM: "LD143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "Sedán", PVP: "50-70", Estado: "Descatalogado", Observaciones: "Modelo histórico", Stock: 0 },
+        { id: 42, Categoría: "Históricos", Modelo: "Forte", Versión: "", Plataforma: "BD", Años: "2018-2023", ReferenciaOEM: "BD143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "Sedán", PVP: "60-80", Estado: "Descatalogado", Observaciones: "Mercado internacional", Stock: 0 },
+        { id: 43, Categoría: "Históricos", Modelo: "Cee'd", Versión: "", Plataforma: "ED", Años: "2006-2012", ReferenciaOEM: "ED143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "Compacto", PVP: "55-75", Estado: "Descatalogado", Observaciones: "Primera generación", Stock: 0 },
+        { id: 44, Categoría: "Históricos", Modelo: "Magentis", Versión: "", Plataforma: "MG", Años: "2005-2010", ReferenciaOEM: "MG143ADE00", TipoAccesorio: "Cargo Tray", Compatibilidad: "Sedán", PVP: "55-80", Estado: "Descatalogado", Observaciones: "Sedán histórico", Stock: 0 }
+    ];
+
+    let currentResults = [...catalogData];
+    let editMode = false;
+
+    function getStockClass(stock) {
+        if (stock >= 30) return 'stock-high';
+        if (stock >= 10) return 'stock-medium';
+        return 'stock-low';
+    }
+
+    function getBadgeClass(estado) {
+        switch(estado) {
+            case 'Activo': return 'badge-activo';
+            case 'Nuevo': return 'badge-nuevo';
+            case 'Histórico': return 'badge-historico';
+            default: return 'badge-descatalogado';
+        }
+    }
+
+    function toggleEditMode() {
+        editMode = !editMode;
+        const toggleBtn = document.getElementById('editModeToggle');
+        if (editMode) {
+            toggleBtn.classList.add('active');
+            toggleBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34"/><polygon points="18 2 22 6 12 16 8 16 8 12 18 2"/></svg> Modo Editor Activado';
+            toggleBtn.style.background = '#10b981';
+        } else {
+            toggleBtn.classList.remove('active');
+            toggleBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3l4 4-7 7H10v-4l7-7z"/><path d="M4 20h16"/></svg> Modo Editor';
+            toggleBtn.style.background = '';
+        }
+        displayResults();
+    }
+
+    function editField(item, field, currentValue, event) {
+        if (!editMode) return;
+        
+        const newValue = prompt(`Editar ${field}:`, currentValue);
+        if (newValue !== null && newValue.trim() !== '') {
+            const itemIndex = catalogData.findIndex(p => p.id === item.id);
+            if (itemIndex !== -1) {
+                catalogData[itemIndex][field] = newValue;
+                const resultIndex = currentResults.findIndex(p => p.id === item.id);
+                if (resultIndex !== -1) {
+                    currentResults[resultIndex][field] = newValue;
+                }
+                displayResults();
+                showSaveNotification();
+            }
+        }
+        event?.stopPropagation();
+    }
+
+    function editStock(item, event) {
+        if (!editMode) return;
+        const newStock = prompt('Editar stock (unidades disponibles):', item.Stock);
+        if (newStock !== null && !isNaN(newStock) && parseInt(newStock) >= 0) {
+            const itemIndex = catalogData.findIndex(p => p.id === item.id);
+            if (itemIndex !== -1) {
+                catalogData[itemIndex].Stock = parseInt(newStock);
+                const resultIndex = currentResults.findIndex(p => p.id === item.id);
+                if (resultIndex !== -1) {
+                    currentResults[resultIndex].Stock = parseInt(newStock);
+                }
+                displayResults();
+                showSaveNotification();
+            }
+        }
+        event?.stopPropagation();
+    }
+
+    function showSaveNotification() {
+        const statsDiv = document.getElementById('stats');
+        const originalHTML = statsDiv.innerHTML;
+        statsDiv.innerHTML = `<span>📊 ${currentResults.length} referencias</span><span class="save-indicator">✓ Cambios guardados</span>`;
+        setTimeout(() => {
+            statsDiv.innerHTML = `<span>📊 ${currentResults.length} referencias · Catálogo Kia Mobis Europe</span>`;
+        }, 1500);
+    }
+
+    function searchData() {
+        const searchText = document.getElementById('searchText').value.toLowerCase().trim();
+        const searchModeloVersion = document.getElementById('searchModeloVersion').value.toLowerCase().trim();
+        const searchReferencia = document.getElementById('searchReferencia').value.toLowerCase().trim();
+        const category = document.getElementById('filterCategory').value;
+        const status = document.getElementById('filterStatus').value;
+
+        currentResults = catalogData.filter(item => {
+            let match = true;
+            if (match && searchText) {
+                match = item.Categoría.toLowerCase().includes(searchText) ||
+                        item.Compatibilidad.toLowerCase().includes(searchText) ||
+                        item.Observaciones.toLowerCase().includes(searchText);
+            }
+            if (match && searchModeloVersion) {
+                const modeloCompleto = `${item.Modelo} ${item.Versión}`.toLowerCase();
+                match = modeloCompleto.includes(searchModeloVersion);
+            }
+            if (match && searchReferencia) {
+                match = item.ReferenciaOEM.toLowerCase().includes(searchReferencia);
+            }
+            if (match && category) match = item.Categoría === category;
+            if (match && status) match = item.Estado === status;
+            return match;
+        });
+        displayResults();
+        updateStats();
+    }
+
+    function displayResults() {
+        const container = document.getElementById('results');
+        if (!currentResults.length) {
+            container.innerHTML = '<div class="no-results">⚠️ No se encontraron referencias</div>';
+            return;
+        }
+        
+        container.innerHTML = currentResults.map(item => `
+            <div class="result-item ${editMode ? 'editable' : ''}" data-id="${item.id}">
+                <div class="result-title">
+                    ${item.Categoría} · ${item.Modelo} ${item.Versión ? `[${item.Versión}]` : ''}
+                    <span class="badge ${getBadgeClass(item.Estado)}">${item.Estado}</span>
+                    ${editMode ? '<span class="edit-icon">✏️</span>' : ''}
+                </div>
+                <div class="result-details">
+                    <span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span class="editable-field" onclick="editField(${JSON.stringify(item).replace(/"/g, '&quot;')}, 'ReferenciaOEM', '${item.ReferenciaOEM}', event)">
+                            ${item.ReferenciaOEM}
+                        </span>
+                    </span>
+                    <span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M12 2v4M12 22v-4M4 12H2M6 12H4M20 12h-2M22 12h-2M19.07 4.93l-2.83 2.83M4.93 19.07l2.83-2.83"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <span class="editable-field" onclick="editField(${JSON.stringify(item).replace(/"/g, '&quot;')}, 'PVP', '${item.PVP}', event)">
+                            ${item.PVP} €
+                        </span>
+                    </span>
+                    <span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="2" y="7" width="20" height="14" rx="2"/>
+                            <path d="M16 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16"/>
+                        </svg>
+                        <span class="editable-field stock-badge ${getStockClass(item.Stock)}" onclick="editStock(${JSON.stringify(item).replace(/"/g, '&quot;')}, event)">
+                            📦 Stock: ${item.Stock} uds
+                        </span>
+                    </span>
+                    <span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                            <line x1="7" y1="7" x2="7.01" y2="7"/>
+                        </svg>
+                        ${item.Compatibilidad}
+                    </span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function showDetails(item) {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <div class="detail-row"><div class="detail-label">Categoría</div><div class="detail-value">${item.Categoría}</div></div>
+            <div class="detail-row"><div class="detail-label">Modelo / Versión</div><div class="detail-value">${item.Modelo} ${item.Versión ? `(${item.Versión})` : ''}</div></div>
+            <div class="detail-row"><div class="detail-label">Plataforma</div><div class="detail-value">${item.Plataforma}</div></div>
+            <div class="detail-row"><div class="detail-label">Años producción</div><div class="detail-value">${item.Años}</div></div>
+            <div class="detail-row"><div class="detail-label">Referencia OEM</div><div class="detail-value"><strong>${item.ReferenciaOEM}</strong></div></div>
+            <div class="detail-row"><div class="detail-label">Tipo accesorio</div><div class="detail-value">${item.TipoAccesorio}</div></div>
+            <div class="detail-row"><div class="detail-label">Compatibilidad</div><div class="detail-value">${item.Compatibilidad}</div></div>
+            <div class="detail-row"><div class="detail-label">PVP Europa (€)</div><div class="detail-value">${item.PVP} €</div></div>
+            <div class="detail-row"><div class="detail-label">Stock disponible</div><div class="detail-value"><span class="stock-badge ${getStockClass(item.Stock)}">${item.Stock} unidades</span></div></div>
+            <div class="detail-row"><div class="detail-label">Estado</div><div class="detail-value"><span class="badge ${getBadgeClass(item.Estado)}">${item.Estado}</span></div></div>
+            <div class="detail-row"><div class="detail-label">Observaciones</div><div class="detail-value">${item.Observaciones}</div></div>
+        `;
+        document.getElementById('modal').style.display = 'block';
+    }
+
+    document.getElementById('results').addEventListener('click', (e) => {
+        const resultItem = e.target.closest('.result-item');
+        if (resultItem && !e.target.closest('.editable-field')) {
+            const id = parseInt(resultItem.dataset.id);
+            const item = currentResults.find(p => p.id === id);
+            if (item) showDetails(item);
+        }
+    });
+
+    function closeModal() { document.getElementById('modal').style.display = 'none'; }
+    function updateStats() {
+        document.getElementById('stats').innerHTML = `<span>📊 ${currentResults.length} referencias · Catálogo Kia Mobis Europe</span>`;
+    }
+    function resetFilters() {
+        document.getElementById('searchText').value = '';
+        document.getElementById('searchModeloVersion').value = '';
+        document.getElementById('searchReferencia').value = '';
+        document.getElementById('filterCategory').value = '';
+        document.getElementById('filterStatus').value = '';
+        currentResults = [...catalogData];
+        displayResults();
+        updateStats();
+    }
+    
+    document.querySelectorAll('#searchText, #searchModeloVersion, #searchReferencia, #filterCategory, #filterStatus').forEach(el => {
+        el.addEventListener('keypress', (e) => { if (e.key === 'Enter') searchData(); });
+    });
+    
+    window.onclick = e => { if(e.target === document.getElementById('modal')) closeModal(); };
+    resetFilters();
+</script>
+</body>
+</html>
